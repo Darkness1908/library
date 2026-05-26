@@ -1,10 +1,10 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-
+    id("com.google.devtools.ksp")
     id("org.jetbrains.kotlin.plugin.parcelize")
     alias(libs.plugins.kotlin.serialization)
-
+    id("com.google.dagger.hilt.android")
 }
 
 android {
@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
@@ -47,9 +48,24 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 
     // === ROOM (Через универсальный annotationProcessor) ===
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    annotationProcessor(libs.androidx.room.compiler) // Заменили kapt на встроенный процессор
+    //implementation(libs.androidx.room.runtime)
+    //implementation(libs.androidx.room.ktx)
+
+    val room_version = "2.8.4"
+    implementation("androidx.room:room-runtime:${room_version}")
+    ksp("androidx.room:room-compiler:$room_version")
+    implementation("androidx.room:room-ktx:${room_version}")
+
+    //Hilt
+    implementation("com.google.dagger:hilt-android:2.59.2")
+    implementation("androidx.hilt:hilt-navigation-compose:1.3.0")
+    ksp("com.google.dagger:hilt-android-compiler:2.59.2")
+    //WorkManager
+    implementation("androidx.work:work-runtime-ktx:2.11.2")
+    ksp("androidx.hilt:hilt-compiler:1.3.0")
+    //Notifications
+
+    implementation("androidx.core:core-ktx:1.18.0")
 
     // === Тесты и отладка ===
     testImplementation(libs.junit)
