@@ -1,6 +1,7 @@
 package com.example.library.data.model
 
 import android.os.Parcelable
+import androidx.room.Entity
 import com.example.library.LocalDateSerializer
 import com.example.library.ui.screen.BookStatus
 import kotlinx.parcelize.Parcelize
