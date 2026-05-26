@@ -1,45 +1,48 @@
 package com.example.library.ui.viewModel
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.library.data.model.Book
 import com.example.library.data.repository.BookRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-class BookViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository: BookRepository = BookRepository(application)
-    val books = repository.getBooks()
-    fun addBook(book: Book) = repository.add(book)
-    fun deleteBook(book: Book) = repository.delete(book)
+class BookViewModel(private val repository: BookRepository) : ViewModel() {
 
-    fun editBook(book: Book) {
-        val index = repository.findIndex(book)
-        repository.update(book, index)
+    // 2. Превращаем поток Flow из репозитория в StateFlow, чтобы Jetpack Compose умел его читать
+    val books: StateFlow<List<Book>> = repository.getBooks()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    // 3. Все операции записи запускаем внутри корутины viewModelScope.launch
+    fun addBook(book: Book) {
+        viewModelScope.launch {
+            repository.add(book)
+        }
     }
-    fun findBookById(id: String) = repository.findById(id)
+
+    fun deleteBook(book: Book) {
+        viewModelScope.launch {
+            repository.delete(book)
+        }
+    }
+
+    // 4. Передаем только объект книги, без всяких ID и индексов
+    fun editBook(book: Book) {
+        viewModelScope.launch {
+            repository.update(book)
+        }
+    }
+
+    // 5. Ищем книгу по ID прямо в памяти из уже загруженного списка книг
+    fun findBookById(id: String): Book? {
+        return books.value.find { it.id == id }
+    }
 }
 
-//import androidx.lifecycle.ViewModel
-//import com.example.library.data.model.Book
-//import com.example.library.data.repository.BookRepository
-//
-//class BookViewModel(
-//    private val repository: BookRepository = BookRepository()
-//) : ViewModel() {
-//
-//    val books = repository.getBooks()
-//    fun addBook(book: Book) = repository.add(book)
-//    fun deleteBook(book: Book) = repository.delete(book)
-//
-//    fun editBook(book: Book) {
-//        val index = repository.findIndex(book)
-//        repository.update(book, index)
-//    }
-//
-//    fun updateRating(book: Book, rating: Int) {
-//        val index = repository.findIndex(book)
-//        repository.updateRating(rating, index, book)
-//    }
-//
-//    fun findBookById(id: String) = repository.findById(id)
-//}
+

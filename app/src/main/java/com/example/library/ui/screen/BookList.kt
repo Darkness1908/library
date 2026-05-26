@@ -23,7 +23,7 @@ import com.example.library.data.model.Book
 @Composable
 fun BookList(
     innerPadding: PaddingValues,
-    books: SnapshotStateList<Book>,
+    books: List<Book>,
     onBookClick: (String) -> Unit,
     onAction : (Book, BookAction) -> Unit
 ) {

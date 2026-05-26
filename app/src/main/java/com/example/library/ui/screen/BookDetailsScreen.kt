@@ -63,7 +63,6 @@ fun BookDetailsScreen(
     bookId: String,
     onBack: () -> Unit
 ) {
-
     val book = viewModel.findBookById(bookId)
     var b by remember { mutableStateOf(book)}
     var showExitDialog by remember { mutableStateOf(false) }
