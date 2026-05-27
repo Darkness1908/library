@@ -5,13 +5,17 @@ import com.example.library.data.model.Book
 import com.example.library.data.network.BookApi
 import com.example.library.ui.screen.BookStatus
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+import javax.inject.Singleton
 
-// Принимаем готовый Dao вместо Context
-class BookRepository(
+@Singleton
+class BookRepository @Inject constructor(
     private val bookDao: BookDao,
     private val api: BookApi,
 ) {
-    fun getBooks(): Flow<List<Book>> = bookDao.getAllBooksFlow()
+
+    fun getBooks(): Flow<List<Book>> =
+        bookDao.getAllBooksFlow()
 
     suspend fun add(book: Book) {
         bookDao.insertBook(book)
@@ -51,7 +55,6 @@ class BookRepository(
                 year = dto.year.toString(),
                 description = dto.description,
 
-                // сохраняем локальные данные
                 rating = local?.rating ?: 0,
                 status = local?.status ?: BookStatus.NOT_STARTED,
                 myNote = local?.myNote ?: "",
@@ -64,7 +67,3 @@ class BookRepository(
         }
     }
 }
-
-
-
-

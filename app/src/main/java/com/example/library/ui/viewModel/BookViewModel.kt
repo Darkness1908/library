@@ -4,16 +4,23 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.library.data.model.Book
 import com.example.library.data.repository.BookRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class BookViewModel(private val repository: BookRepository) : ViewModel() {
+@HiltViewModel
+class BookViewModel @Inject constructor(
+    private val repository: BookRepository
+) : ViewModel() {
+
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing = _isRefreshing.asStateFlow()
+
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
 
@@ -27,7 +34,6 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
     fun refreshBooks() {
         viewModelScope.launch {
             _isRefreshing.value = true
-
             try {
                 repository.refreshBooks()
             } catch (e: Exception) {
@@ -64,5 +70,3 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
         return books.value.find { it.id == id }
     }
 }
-
-

@@ -1,9 +1,8 @@
 package com.example.library.data.local
 
-import android.content.Context
-import androidx.room.*
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import com.example.library.data.model.Book
 
 @Database(
@@ -15,33 +14,4 @@ import com.example.library.data.model.Book
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun bookDao(): BookDao
-
-    companion object {
-
-        @Volatile
-        private var INSTANCE: AppDatabase? = null
-
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    "ALTER TABLE books ADD COLUMN updatedAt TEXT NOT NULL DEFAULT '2026-01-01T00:00:00'"
-                )
-            }
-        }
-
-        fun getDatabase(context: Context): AppDatabase {
-            return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "library_database"
-                )
-                    .addMigrations(MIGRATION_1_2)
-                    .build()
-
-                INSTANCE = instance
-                instance
-            }
-        }
-    }
 }
