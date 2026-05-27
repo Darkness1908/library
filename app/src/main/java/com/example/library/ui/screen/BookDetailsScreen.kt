@@ -50,6 +50,7 @@ import com.example.library.ui.viewModel.BookViewModel
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 
 enum class BookStatus(val label: String) {
@@ -204,7 +205,7 @@ fun BookDetailsScreen(
 
             Button(
                 onClick = {
-                   viewModel.editBook(b!!)
+                   viewModel.editBook(b!!.copy(updatedAt = LocalDateTime.now(ZoneId.of("Europe/Moscow"))))
                    onBack()
                 },
                 modifier = Modifier.align(Alignment.CenterHorizontally),

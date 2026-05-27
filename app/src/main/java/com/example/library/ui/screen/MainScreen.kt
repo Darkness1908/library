@@ -11,6 +11,8 @@ import com.example.library.data.model.Book
 import com.example.library.ui.viewModel.BookViewModel
 import com.google.accompanist.swiperefresh.*
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 @Composable
 fun MainScreen(
@@ -82,7 +84,7 @@ fun MainScreen(
         editingBook?.let {
             BookActionForm(
                 onClose = { editingBook = null },
-                onAction = { viewModel.editBook(it) },
+                onAction = { viewModel.editBook(it.copy(updatedAt = LocalDateTime.now(ZoneId.of("Europe/Moscow")))) },
                 showSnackbar = showMessage,
                 title = "Редактировать книгу",
                 book = editingBook

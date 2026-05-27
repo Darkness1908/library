@@ -49,14 +49,15 @@ class BookRepository(
                 title = dto.title,
                 author = dto.author,
                 year = dto.year.toString(),
-                shortDescription = dto.description,
+                description = dto.description,
 
                 // сохраняем локальные данные
                 rating = local?.rating ?: 0,
                 status = local?.status ?: BookStatus.NOT_STARTED,
                 myNote = local?.myNote ?: "",
                 startDate = local?.startDate,
-                endDate = local?.endDate
+                endDate = local?.endDate,
+                shortDescription = local?.shortDescription ?: ""
             )
 
             bookDao.insertBook(merged)
