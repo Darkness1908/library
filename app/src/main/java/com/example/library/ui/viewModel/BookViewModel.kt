@@ -4,14 +4,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.library.data.model.Book
 import com.example.library.data.repository.BookRepository
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class BookViewModel(private val repository: BookRepository) : ViewModel() {
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing = _isRefreshing.asStateFlow()
+    private val _error = MutableStateFlow<String?>(null)
+    val error = _error.asStateFlow()
 
-    // 2. Превращаем поток Flow из репозитория в StateFlow, чтобы Jetpack Compose умел его читать
     val books: StateFlow<List<Book>> = repository.getBooks()
         .stateIn(
             scope = viewModelScope,
@@ -19,7 +24,24 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
             initialValue = emptyList()
         )
 
-    // 3. Все операции записи запускаем внутри корутины viewModelScope.launch
+    fun refreshBooks() {
+        viewModelScope.launch {
+            _isRefreshing.value = true
+
+            try {
+                repository.refreshBooks()
+            } catch (e: Exception) {
+                _error.value = e.message ?: "Unknown error"
+            } finally {
+                _isRefreshing.value = false
+            }
+        }
+    }
+
+    fun clearError() {
+        _error.value = null
+    }
+
     fun addBook(book: Book) {
         viewModelScope.launch {
             repository.add(book)
@@ -32,14 +54,12 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
         }
     }
 
-    // 4. Передаем только объект книги, без всяких ID и индексов
     fun editBook(book: Book) {
         viewModelScope.launch {
             repository.update(book)
         }
     }
 
-    // 5. Ищем книгу по ID прямо в памяти из уже загруженного списка книг
     fun findBookById(id: String): Book? {
         return books.value.find { it.id == id }
     }

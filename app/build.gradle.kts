@@ -46,7 +46,9 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
-
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation("com.google.accompanist:accompanist-swiperefresh:0.30.1")
     // === ROOM (Через универсальный annotationProcessor) ===
     //implementation(libs.androidx.room.runtime)
     //implementation(libs.androidx.room.ktx)

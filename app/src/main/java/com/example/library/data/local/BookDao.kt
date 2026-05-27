@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 interface BookDao {
 
     // Получаем список книг живым потоком Flow
-    @Query("SELECT * FROM books")
+    @Query("SELECT * FROM books ORDER BY title ASC")
     fun getAllBooksFlow(): Flow<List<Book>>
 
     // Добавить или обновить книгу (если id совпадет, она перезапишется)
