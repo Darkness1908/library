@@ -5,9 +5,16 @@ import com.example.library.data.model.Book
 import com.example.library.data.network.BookApi
 import com.example.library.ui.screen.BookStatus
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
-
+// ДОДЕЛАТЬ ТУТ!!!
+data class Statistics(
+    val finishedBooksAmount: Int,
+    val averageReadingTimeDays: Int?,
+    val averageRating: Double?
+)
 @Singleton
 class BookRepository @Inject constructor(
     private val bookDao: BookDao,
@@ -16,6 +23,20 @@ class BookRepository @Inject constructor(
 
     fun getBooks(): Flow<List<Book>> =
         bookDao.getAllBooksFlow()
+
+    fun getStatistics(): Flow<Statistics> {
+        return combine(
+            bookDao.getFinishedBooksCount(),
+            bookDao.getAverageReadingTimeDays(),
+            bookDao.getAverageRating()
+        ) { finishedCount, avgReadingTime, avgRating ->
+            Statistics(
+                finishedBooksAmount = finishedCount,
+                averageReadingTimeDays = avgReadingTime,
+                averageRating = avgRating
+            )
+        }
+    }
 
     suspend fun add(book: Book) {
         bookDao.insertBook(book)
@@ -29,20 +50,17 @@ class BookRepository @Inject constructor(
         bookDao.insertBook(book)
     }
 
-    suspend fun findById(id: String): Book? {
-        return bookDao.getBookById(id)
-    }
+//    suspend fun getBookById(id: String): Book? {
+//        return bookDao.getBookById(id)
+//    }
 
     suspend fun refreshBooks() {
-
         val response = api.getBooks()
-
         if (!response.isSuccessful) {
-            throw Exception("HTTP error: ${response.code()}")
+            throw Exception("HTTP-ошибка: ${response.code()}")
         }
-
         val body = response.body()
-            ?: throw Exception("Empty response body")
+            ?: throw Exception("Пустое тело запроса")
 
         body.books.forEach { dto ->
 
@@ -53,14 +71,15 @@ class BookRepository @Inject constructor(
                 title = dto.title,
                 author = dto.author,
                 year = dto.year.toString(),
-                description = dto.description,
+                shortDescription = dto.description,
 
                 rating = local?.rating ?: 0,
                 status = local?.status ?: BookStatus.NOT_STARTED,
                 myNote = local?.myNote ?: "",
                 startDate = local?.startDate,
                 endDate = local?.endDate,
-                shortDescription = local?.shortDescription ?: ""
+                description = local?.description ?: "",
+                updatedAt = local?.updatedAt ?: LocalDateTime.now()
             )
 
             bookDao.insertBook(merged)

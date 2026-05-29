@@ -46,6 +46,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.room.util.copy
+import com.example.library.data.model.Book
 import com.example.library.ui.viewModel.BookViewModel
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -78,7 +80,8 @@ fun BookDetailsScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize()
-    ) { innerPadding -> Column(
+    ) { innerPadding ->
+        Column(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
@@ -86,121 +89,34 @@ fun BookDetailsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-
             Text(
                 text = book!!.title,
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
-
             Spacer(modifier = Modifier.size(22.dp))
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(0.5.dp)
-                ) {
-                    Text(
-                        text = "Автор: ${book.author.ifBlank { "<не указано>" }}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontSize = 20.sp
-                    )
-                    Text(
-                        text = "Год: ${book.year.ifBlank { "<не указано>" }}",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontSize = 20.sp
-                    )
-                    Surface(
-                        // Попробуй secondaryContainer, он обычно другого оттенка
-                        color = Color.White.copy(alpha = 0.3f),
-                        shape = MaterialTheme.shapes.small,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                    ) {
-                        Text(
-                            text = book.shortDescription.ifBlank { "Без краткого описания" },
-                            modifier = Modifier.padding(12.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontSize = 18.sp,
-                            lineHeight = 24.sp
-                        )
-                    }
-                }
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            ) {
-                BookStatus.entries.forEach { status ->
-
-                    val selectedColor = when (status) {
-                        BookStatus.FINISHED -> Color(0xFFC8E6C9)
-                        BookStatus.STARTED -> Color(0xFFFFF9C4)
-                        BookStatus.NOT_STARTED -> Color(0xFFBCBCD9)
-                    }
-
-                    FilterChip(
-                        selected = (b!!.status == status),
-                        onClick = { b = b!!.copy(status = status) },
-                        label = { Text(status.label) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = selectedColor,
-                            selectedLabelColor = Color.Black
-                        )
-                    )
-                }
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            ) {
-                OutlinedButton(onClick = {
+            MainInformationCard(book)
+            ProcessInformation(
+                book = b!!,
+                onStatusChange = { b = b!!.copy(status = it) },
+                onStartDateClick = {
                     showPicker = true
-                    pickingForStart = true }) {
-                    Text("Начало: ${b!!.startDate ?: "—"}")
-                }
-                OutlinedButton(onClick = {
+                    pickingForStart = true
+                },
+                onEndDateClick = {
                     showPicker = true
-                    pickingForStart = false }) {
-                    Text("Конец: ${b!!.endDate ?: "—"}")
-                }
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "Ваша оценка: ", fontSize = 20.sp)
-                repeat (5) { index ->
-                    IconButton(onClick = {
-                        b = if (index + 1 == b!!.rating) b!!.copy(rating = 0)
-                        else b!!.copy(rating = index+1)
-                    }) {
-                        Icon(
-                            imageVector = if (index < b!!.rating)
-                                Icons.Default.Star else Icons.Default.StarBorder,
-                            modifier = Modifier.size(36.dp),
-                            contentDescription = null,
-                            tint = Color(0xFFFFD700)
-                        )
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = b!!.myNote,
-                onValueChange = { b = b!!.copy(myNote = it) },
-                label = { Text("Мои заметки") },
-                modifier = Modifier.fillMaxWidth(),
+                    pickingForStart = false
+                },
+                onRatingChange = {
+                    b = if (it == b!!.rating) b!!.copy(rating = 0)
+                        else b!!.copy(rating = it)
+                },
+                modifier = Modifier.align(Alignment.CenterHorizontally)
             )
-
-            OutlinedTextField(
-                value = b!!.description,
-                onValueChange = { b = b!!.copy(description = it) },
-                label = { Text("Описание") },
-                modifier = Modifier.fillMaxWidth(),
+            NoteAndDescription(
+                book = b!!,
+                onChangeNote = { b = b!!.copy(myNote = it) },
+                onChangeDescription = {b = b!!.copy(description = it) }
             )
 
             Button(
@@ -286,6 +202,145 @@ fun MyDatePickerDialog(
     ) {
         DatePicker(state = datePickerState)
     }
+}
+
+@Composable
+fun MainInformationCard(book: Book) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(0.5.dp)
+        ) {
+            Text(
+                text = "Автор: ${book.author.ifBlank { "<не указано>" }}",
+                style = MaterialTheme.typography.bodyMedium,
+                fontSize = 20.sp
+            )
+            Text(
+                text = "Год: ${book.year.ifBlank { "<не указано>" }}",
+                style = MaterialTheme.typography.bodySmall,
+                fontSize = 20.sp
+            )
+            Spacer(modifier = Modifier.size(11.dp))
+            Surface(
+                color = Color.White.copy(alpha = 0.3f),
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier
+                    .fillMaxWidth()
+            ) {
+                Text(
+                    text = book.shortDescription.ifBlank { "Без краткого описания" },
+                    modifier = Modifier.padding(12.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = 18.sp,
+                    lineHeight = 24.sp
+                )
+            }
+        }
+    }
+}
+@Composable
+fun ProcessInformation(
+    book: Book,
+    onStatusChange: (BookStatus) -> Unit,
+    onStartDateClick: () -> Unit,
+    onEndDateClick: () -> Unit,
+    onRatingChange: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier
+    ) {
+
+        BookStatus.entries.forEach { status ->
+
+            val selectedColor = when (status) {
+                BookStatus.FINISHED -> Color(0xFFC8E6C9)
+                BookStatus.STARTED -> Color(0xFFFFF9C4)
+                BookStatus.NOT_STARTED -> Color(0xFFBCBCD9)
+            }
+
+            FilterChip(
+                selected = (book.status == status),
+                onClick = { onStatusChange(status) },
+                label = { Text(status.label) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = selectedColor,
+                    selectedLabelColor = Color.Black
+                )
+            )
+        }
+    }
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier
+    ) {
+
+        OutlinedButton(onClick = onStartDateClick) {
+            Text("Начало: ${book.startDate ?: "—"}")
+        }
+
+        OutlinedButton(onClick = onEndDateClick) {
+            Text("Конец: ${book.endDate ?: "—"}")
+        }
+    }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+
+        Text(
+            text = "Ваша оценка: ",
+            fontSize = 20.sp
+        )
+
+        repeat(5) { index ->
+
+            IconButton(
+                onClick = {
+                    onRatingChange(index + 1)
+                }
+            ) {
+
+                Icon(
+                    imageVector =
+                        if (index < book.rating)
+                            Icons.Default.Star
+                        else
+                            Icons.Default.StarBorder,
+
+                    modifier = Modifier.size(36.dp),
+                    contentDescription = null,
+                    tint = Color(0xFFFFD700)
+                )
+            }
+        }
+    }
+}
+@Composable
+fun NoteAndDescription(
+    book: Book,
+    onChangeNote: (String) -> Unit,
+    onChangeDescription: (String) -> Unit
+) {
+    OutlinedTextField(
+        value = book.myNote,
+        onValueChange = { onChangeNote(it) },
+        label = { Text("Мои заметки") },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+        value = book.description,
+        onValueChange = { onChangeDescription(it) },
+        label = { Text("Описание") },
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 

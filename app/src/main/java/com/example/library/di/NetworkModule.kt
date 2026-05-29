@@ -12,14 +12,11 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-
     private const val BASE_URL =
         "https://api-labs.wiremockapi.cloud/"
-
     @Provides
     @Singleton
     fun provideRetrofit(): Retrofit {
-
         return Retrofit.Builder()
             .baseUrl(BASE_URL)
             .addConverterFactory(
@@ -27,13 +24,11 @@ object NetworkModule {
             )
             .build()
     }
-
     @Provides
     @Singleton
     fun provideBookApi(
         retrofit: Retrofit
     ): BookApi {
-
         return retrofit.create(BookApi::class.java)
     }
 }

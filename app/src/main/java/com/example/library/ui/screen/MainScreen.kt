@@ -19,17 +19,19 @@ fun MainScreen(
     viewModel: BookViewModel,
     onBookClick: (String) -> Unit
 ) {
-    val error = viewModel.error.collectAsState().value
-    val books = viewModel.books.collectAsState().value
-    val isRefreshing = viewModel.isRefreshing.collectAsState().value
-
     var deletingBook by rememberSaveable { mutableStateOf<Book?>(null) }
     var editingBook by rememberSaveable { mutableStateOf<Book?>(null) }
     var showInputDialog by rememberSaveable { mutableStateOf(false) }
 
+    var showStatistics by rememberSaveable { mutableStateOf(false) }
+
+    val statistics by viewModel.statistics.collectAsState()
+    val books by viewModel.books.collectAsState()
+    val error by viewModel.error.collectAsState()
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
+
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-
     val showMessage: (String) -> Unit = { message ->
         scope.launch {
             snackbarHostState.showSnackbar(message)
@@ -52,53 +54,72 @@ fun MainScreen(
             }
         }
     ) { innerPadding ->
-
         SwipeRefresh(
             state = rememberSwipeRefreshState(isRefreshing),
             onRefresh = {
                 viewModel.refreshBooks()
             }
         ) {
-
             BookList(
                 innerPadding,
                 books,
-                onBookClick
+                onBookClick,
+                onControlPanelClicked = {
+                    when (it) {
+                        ControlPanelAction.STATISTICS -> showStatistics = true
+                    }
+                }
             ) { book, action ->
                 when (action) {
                     BookAction.EDIT -> editingBook = book
                     BookAction.DELETE -> deletingBook = book
                 }
             }
-        }
 
-        deletingBook?.let {
-            BookDelete(
-                it.title,
-                onClose = { deletingBook = null },
-                onDelete = { viewModel.deleteBook(it) },
-                showSnackbar = showMessage
-            )
-        }
+            deletingBook?.let {
+                BookDelete(
+                    it.title,
+                    onClose = { deletingBook = null },
+                    onDelete = { viewModel.deleteBook(it) },
+                    showSnackbar = showMessage
+                )
+            }
 
-        editingBook?.let {
-            BookActionForm(
-                onClose = { editingBook = null },
-                onAction = { viewModel.editBook(it.copy(updatedAt = LocalDateTime.now(ZoneId.of("Europe/Moscow")))) },
-                showSnackbar = showMessage,
-                title = "Редактировать книгу",
-                book = editingBook
-            )
-        }
+            editingBook?.let {
+                BookActionForm(
+                    onClose = { editingBook = null },
+                    onAction = {
+                        viewModel.editBook(
+                            it.copy(
+                                updatedAt = LocalDateTime.now(
+                                    ZoneId.of(
+                                        "Europe/Moscow"
+                                    )
+                                )
+                            )
+                        )
+                    },
+                    showSnackbar = showMessage,
+                    title = "Редактировать книгу",
+                    book = editingBook
+                )
+            }
 
+            if (showInputDialog) {
+                BookActionForm(
+                    onClose = { showInputDialog = false },
+                    onAction = { viewModel.addBook(it) },
+                    showSnackbar = showMessage,
+                    title = "Добавить книгу"
+                )
+            }
 
-        if (showInputDialog) {
-            BookActionForm(
-                onClose = { showInputDialog = false },
-                onAction = { newBook -> viewModel.addBook(newBook) },
-                showSnackbar = showMessage,
-                title = "Добавить книгу"
-            )
+            if (showStatistics && statistics != null) {
+                StatisticsDialog(
+                    onClose = { showStatistics = false },
+                    statistics = statistics!!
+                )
+            }
         }
     }
 }

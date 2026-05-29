@@ -21,8 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.library.data.model.Book
-import java.time.LocalDateTime
-import java.time.ZoneId
 import java.util.Calendar
 
 
@@ -34,15 +32,12 @@ fun BookActionForm (
     title: String,
     book: Book? = null,
 ) {
-
     val scrollState = rememberScrollState()
-
     var bf by rememberSaveable {
         mutableStateOf(book?:
             Book("", "", "", "")
         )
     }
-
     fun isYearValid(yearString: String): Boolean {
         if (yearString.isBlank()) return true
         val currentYear = Calendar.getInstance().get(Calendar.YEAR)

@@ -12,6 +12,5 @@ import com.example.library.data.model.Book
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
-
     abstract fun bookDao(): BookDao
 }

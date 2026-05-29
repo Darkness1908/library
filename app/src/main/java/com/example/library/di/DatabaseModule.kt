@@ -15,7 +15,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
-
     @Provides
     @Singleton
     fun provideDatabase(
@@ -30,12 +29,10 @@ object DatabaseModule {
             .addMigrations(MIGRATION_1_2)
             .build()
     }
-
     @Provides
     fun provideBookDao(
         database: AppDatabase
     ): BookDao {
-
         return database.bookDao()
     }
 }

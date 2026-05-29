@@ -23,33 +23,23 @@ data class BookDetailsScreenRoute(val bookId: String)
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
         setContent {
             val navController = rememberNavController()
             val vm: BookViewModel = hiltViewModel()
-
             NavHost(
                 navController = navController,
                 startDestination = MainScreenRoute
             ) {
-
                 composable<MainScreenRoute> {
-
-
                     MainScreen(vm) { id ->
                         navController.navigate(BookDetailsScreenRoute(id))
                     }
                 }
-
                 composable<BookDetailsScreenRoute> { backStackEntry ->
-
                     val args: BookDetailsScreenRoute = backStackEntry.toRoute()
-
-
                     BookDetailsScreen(
                         viewModel = vm,
                         bookId = args.bookId,

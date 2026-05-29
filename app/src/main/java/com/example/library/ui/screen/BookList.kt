@@ -3,13 +3,28 @@ package com.example.library.ui.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FilterAlt
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Sort
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -18,13 +33,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.library.data.model.Book
+enum class ControlPanelAction {
+    STATISTICS,
+//    FILTER,
+//    SORT
+}
 
 @Composable
 fun BookList(
     innerPadding: PaddingValues,
     books: List<Book>,
     onBookClick: (String) -> Unit,
+    onControlPanelClicked: (ControlPanelAction) -> Unit,
     onAction : (Book, BookAction) -> Unit
 ) {
     LazyColumn(
@@ -36,9 +58,41 @@ fun BookList(
         verticalArrangement = Arrangement.Top
     ) {
         item {
-            Text("Моя библиотека", style = MaterialTheme.typography.headlineMedium)
-            Spacer(modifier = Modifier.height(16.dp))
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { onControlPanelClicked(ControlPanelAction.STATISTICS) }) {
+                    Icon(
+                        imageVector = Icons.Default.BarChart,
+                        contentDescription = "Статистика"
+                    )
+                }
+                Spacer(modifier = Modifier.weight(0.5f))
+                IconButton(onClick = {  }) {
+                    Icon(
+                        imageVector = Icons.Default.FilterAlt,
+                        contentDescription = "Фильтр"
+                    )
+                }
+                Spacer(modifier = Modifier.weight(0.5f))
+                IconButton(onClick = {  }) {
+                    Icon(
+                        imageVector = Icons.Default.SwapVert,
+                        contentDescription = "Сортировка"
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(4.dp))
         }
+        item {
+            Text("Моя библиотека", style = MaterialTheme.typography.headlineMedium)
+            Spacer(modifier = Modifier.height(4.dp))
+        }
+
+
         if (books.isEmpty()) {
             item {
                 Box(

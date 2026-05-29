@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface BookDao {
 
-    @Query("SELECT * FROM books ORDER BY title ASC")
+    @Query("SELECT * FROM books ORDER BY updatedAt DESC")
     fun getAllBooksFlow(): Flow<List<Book>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -18,4 +18,23 @@ interface BookDao {
 
     @Query("SELECT * FROM books WHERE id = :id")
     suspend fun getBookById(id: String): Book?
+
+    @Query("""
+    SELECT COUNT(*) FROM books 
+    WHERE status = 'FINISHED'
+    """)
+    fun getFinishedBooksCount(): Flow<Int>
+
+    @Query("""
+    SELECT AVG(julianday(endDate) - julianday(startDate)) FROM books
+    WHERE startDate IS NOT NULL
+      AND endDate IS NOT NULL
+    """)
+    fun getAverageReadingTimeDays(): Flow<Int?>
+
+    @Query("""
+    SELECT AVG(rating) FROM books
+    WHERE rating > 0
+    """)
+    fun getAverageRating(): Flow<Double?>
 }
