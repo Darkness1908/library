@@ -55,10 +55,10 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-enum class BookStatus(val label: String) {
-    NOT_STARTED("Не начата"),
-    STARTED("В процессе"),
-    FINISHED("Прочитана")
+enum class BookStatus(val label: String, val order: Int) {
+    NOT_STARTED("Не начата", 0),
+    STARTED("В процессе", 1),
+    FINISHED("Прочитана", 2)
 }
 @Composable
 fun BookDetailsScreen(

@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface BookDao {
 
-    @Query("SELECT * FROM books ORDER BY updatedAt DESC")
+    @Query("SELECT * FROM books")
     fun getAllBooksFlow(): Flow<List<Book>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

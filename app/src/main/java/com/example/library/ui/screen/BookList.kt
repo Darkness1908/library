@@ -38,7 +38,7 @@ import com.example.library.data.model.Book
 enum class ControlPanelAction {
     STATISTICS,
 //    FILTER,
-//    SORT
+    SORT
 }
 
 @Composable
@@ -78,7 +78,7 @@ fun BookList(
                     )
                 }
                 Spacer(modifier = Modifier.weight(0.5f))
-                IconButton(onClick = {  }) {
+                IconButton(onClick = { onControlPanelClicked(ControlPanelAction.SORT) }) {
                     Icon(
                         imageVector = Icons.Default.SwapVert,
                         contentDescription = "Сортировка"

@@ -10,10 +10,21 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
+enum class SortType(val label: String) {
+    AUTHOR("Автор"),
+    YEAR("Год"),
+    RATING("Рейтинг"),
+    STATUS("Статус чтения"),
+    UPDATED_AT("Время последнего обновления")
+}
+enum class SortDirection {
+    ASC,
+    DESC
+}
 @HiltViewModel
 class BookViewModel @Inject constructor(
     private val repository: BookRepository
@@ -22,15 +33,62 @@ class BookViewModel @Inject constructor(
     val isRefreshing = _isRefreshing.asStateFlow()
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
+    private val _sortType = MutableStateFlow(SortType.AUTHOR)
+    val sortType = _sortType
+    private val _sortDirection = MutableStateFlow(SortDirection.ASC)
+    val sortDirection = _sortDirection
 
-    val books: StateFlow<List<Book>> = repository.getBooks()
+    fun setSortType(type: SortType) {
+        _sortType.value = type
+    }
+
+    fun setSortDirection(dir: SortDirection) {
+        _sortDirection.value = dir
+    }
+
+
+    val books: StateFlow<List<Book>> = combine(
+        repository.getBooks(),
+        sortType,
+        sortDirection
+    ) { books, type, direction ->
+        val sorted = when (type) {
+
+            SortType.AUTHOR ->
+                books.sortedBy { it.title }
+
+            SortType.YEAR ->
+                books.sortedBy { it.year.toIntOrNull() ?: 0 }
+
+            SortType.RATING ->
+                books.sortedBy { it.rating }
+
+            SortType.STATUS ->
+                books.sortedBy { it.status.ordinal }
+
+            SortType.UPDATED_AT ->
+                books.sortedBy { it.updatedAt }
+        }
+
+        if (direction == SortDirection.DESC) {
+            sorted.reversed()
+        } else {
+            sorted
+        }
+    }
         .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            emptyList()
         )
 
-
+    val statistics: StateFlow<Statistics?> =
+        repository.getStatistics()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = null
+            )
     fun refreshBooks() {
         viewModelScope.launch {
             _isRefreshing.value = true
@@ -43,14 +101,6 @@ class BookViewModel @Inject constructor(
             }
         }
     }
-
-    val statistics: StateFlow<Statistics?> =
-        repository.getStatistics()
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
-                initialValue = null
-            )
 
     fun addBook(book: Book) {
         viewModelScope.launch {

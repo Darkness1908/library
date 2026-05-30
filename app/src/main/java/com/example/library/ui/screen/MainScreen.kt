@@ -22,9 +22,11 @@ fun MainScreen(
     var deletingBook by rememberSaveable { mutableStateOf<Book?>(null) }
     var editingBook by rememberSaveable { mutableStateOf<Book?>(null) }
     var showInputDialog by rememberSaveable { mutableStateOf(false) }
-
     var showStatistics by rememberSaveable { mutableStateOf(false) }
+    var showSortDialog by rememberSaveable { mutableStateOf(false) }
 
+    val currentDirection  by viewModel.sortDirection.collectAsState()
+    val currentSort by viewModel.sortType.collectAsState()
     val statistics by viewModel.statistics.collectAsState()
     val books by viewModel.books.collectAsState()
     val error by viewModel.error.collectAsState()
@@ -32,6 +34,7 @@ fun MainScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
     val showMessage: (String) -> Unit = { message ->
         scope.launch {
             snackbarHostState.showSnackbar(message)
@@ -67,6 +70,7 @@ fun MainScreen(
                 onControlPanelClicked = {
                     when (it) {
                         ControlPanelAction.STATISTICS -> showStatistics = true
+                        ControlPanelAction.SORT -> showSortDialog = true
                     }
                 }
             ) { book, action ->
@@ -114,11 +118,22 @@ fun MainScreen(
                 )
             }
 
-            if (showStatistics && statistics != null) {
+            if (showStatistics) {
                 StatisticsDialog(
                     onClose = { showStatistics = false },
                     statistics = statistics!!
                 )
+            }
+
+            if (showSortDialog) {
+                SortDialog(
+                    current = currentSort,
+                    direction = currentDirection,
+                    onSelect = { viewModel.setSortType(it) },
+                    onChangeDirection = { viewModel.setSortDirection(it) },
+                    onDismiss = { showSortDialog = false },
+                    showSnackbar = showMessage
+                    )
             }
         }
     }
