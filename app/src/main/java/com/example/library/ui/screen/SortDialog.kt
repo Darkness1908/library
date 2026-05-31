@@ -66,7 +66,6 @@ fun SortDialog(
                             Color.Blue
                         else
                             Color.Red
-
                     )
                 }
             }
@@ -79,6 +78,7 @@ fun SortDialog(
                             .fillMaxWidth()
                             .clickable {
                                 onSelect(type)
+                                showSnackbar("Тип сортировки: ${type.label.lowercase()}")
                                 onDismiss()
                             }
                             .padding(12.dp),
@@ -86,10 +86,7 @@ fun SortDialog(
                     ) {
                         RadioButton(
                             selected = type == current,
-                            onClick = {
-                                onSelect(type)
-                                onDismiss()
-                            }
+                            onClick = null // 👈 важно
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(type.label)

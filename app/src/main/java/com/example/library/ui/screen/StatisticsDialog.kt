@@ -25,7 +25,7 @@ fun StatisticsDialog (
         onDismissRequest = { onClose() },
         title = {
             Text(
-                text = "Статистика по книгам вашей библиотеки",
+                text = "Статистика",
                 style = MaterialTheme.typography.headlineSmall
             )
         },

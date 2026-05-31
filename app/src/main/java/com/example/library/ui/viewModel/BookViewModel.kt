@@ -25,6 +25,13 @@ enum class SortDirection {
     ASC,
     DESC
 }
+enum class FilterType(val label: String) {
+    NONE("Без фильтрации"),
+    AUTHOR("По автору"),
+    YEAR("По году"),
+    STATUS("По статусу чтения"),
+    RATING("По рейтингу"),
+}
 @HiltViewModel
 class BookViewModel @Inject constructor(
     private val repository: BookRepository
@@ -34,54 +41,84 @@ class BookViewModel @Inject constructor(
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
     private val _sortType = MutableStateFlow(SortType.AUTHOR)
-    val sortType = _sortType
+    val sortType = _sortType.asStateFlow()
     private val _sortDirection = MutableStateFlow(SortDirection.ASC)
-    val sortDirection = _sortDirection
-
+    val sortDirection = _sortDirection.asStateFlow()
+    private val _filterType = MutableStateFlow(FilterType.NONE)
+    val filterType = _filterType.asStateFlow()
+    private val _filterValue = MutableStateFlow<String?>(null)
+    val filterValue = _filterValue.asStateFlow()
+    fun clearError() {
+        _error.value = null
+    }
     fun setSortType(type: SortType) {
         _sortType.value = type
     }
-
     fun setSortDirection(dir: SortDirection) {
         _sortDirection.value = dir
     }
-
-
+    fun setFilterType(type: FilterType) {
+        _filterType.value = type
+        if (type == FilterType.NONE)
+            _filterValue.value = null
+    }
+    fun setFilterValue(value: String?) {
+        _filterValue.value = value
+    }
     val books: StateFlow<List<Book>> = combine(
         repository.getBooks(),
+        filterType,
         sortType,
-        sortDirection
-    ) { books, type, direction ->
-        val sorted = when (type) {
+        sortDirection,
+        filterValue
+    ) { books, filterType, sortType, sortDirection, filterValue ->
 
-            SortType.AUTHOR ->
-                books.sortedBy { it.title }
+        val filtered = when {
+            filterType == FilterType.NONE || filterValue == null -> books
 
-            SortType.YEAR ->
-                books.sortedBy { it.year.toIntOrNull() ?: 0 }
+            filterType == FilterType.AUTHOR ->
+                books.filter { it.author == filterValue }
 
-            SortType.RATING ->
-                books.sortedBy { it.rating }
+            filterType == FilterType.YEAR ->
+                books.filter { it.year.toIntOrNull() == filterValue.toIntOrNull() }
 
-            SortType.STATUS ->
-                books.sortedBy { it.status.ordinal }
+            filterType == FilterType.STATUS ->
+                books.filter { it.status.name == filterValue }
 
-            SortType.UPDATED_AT ->
-                books.sortedBy { it.updatedAt }
+            filterType == FilterType.RATING ->
+                books.filter { it.rating == filterValue.toIntOrNull() }
+
+            else -> books
         }
 
-        if (direction == SortDirection.DESC) {
+        val sorted = when (sortType) {
+            SortType.AUTHOR ->
+                filtered.sortedBy { it.author }
+
+            SortType.YEAR ->
+                filtered.sortedBy { it.year.toIntOrNull() ?: 0 }
+
+            SortType.RATING ->
+                filtered.sortedBy { it.rating }
+
+            SortType.STATUS ->
+                filtered.sortedBy { it.status.ordinal }
+
+            SortType.UPDATED_AT ->
+                filtered.sortedBy { it.updatedAt }
+        }
+
+        if (sortDirection == SortDirection.DESC) {
             sorted.reversed()
         } else {
             sorted
         }
     }
         .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            emptyList()
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
         )
-
     val statistics: StateFlow<Statistics?> =
         repository.getStatistics()
             .stateIn(
@@ -101,7 +138,6 @@ class BookViewModel @Inject constructor(
             }
         }
     }
-
     fun addBook(book: Book) {
         viewModelScope.launch {
             repository.add(book)
@@ -119,8 +155,5 @@ class BookViewModel @Inject constructor(
     }
     fun findBookById(id: String): Book? {
         return books.value.find { it.id == id }
-    }
-    fun clearError() {
-        _error.value = null
     }
 }

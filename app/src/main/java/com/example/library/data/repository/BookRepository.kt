@@ -10,6 +10,7 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
 // ДОДЕЛАТЬ ТУТ!!!
+
 data class Statistics(
     val finishedBooksAmount: Int,
     val averageReadingTimeDays: Int?,
@@ -50,10 +51,6 @@ class BookRepository @Inject constructor(
         bookDao.insertBook(book)
     }
 
-//    suspend fun getBookById(id: String): Book? {
-//        return bookDao.getBookById(id)
-//    }
-
     suspend fun refreshBooks() {
         val response = api.getBooks()
         if (!response.isSuccessful) {
@@ -85,4 +82,8 @@ class BookRepository @Inject constructor(
             bookDao.insertBook(merged)
         }
     }
+    //    suspend fun getBookById(id: String): Book? {
+//        return bookDao.getBookById(id)
+//    }
 }
+

@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.example.library.data.model.Book
 enum class ControlPanelAction {
     STATISTICS,
-//    FILTER,
+    FILTER,
     SORT
 }
 
@@ -71,7 +71,7 @@ fun BookList(
                     )
                 }
                 Spacer(modifier = Modifier.weight(0.5f))
-                IconButton(onClick = {  }) {
+                IconButton(onClick = { onControlPanelClicked(ControlPanelAction.FILTER) }) {
                     Icon(
                         imageVector = Icons.Default.FilterAlt,
                         contentDescription = "Фильтр"
