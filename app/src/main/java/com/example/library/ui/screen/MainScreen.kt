@@ -3,15 +3,19 @@ package com.example.library.ui.screen
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.example.library.data.model.Book
 import com.example.library.ui.viewModel.BookViewModel
 import com.example.library.ui.viewModel.FilterType
@@ -33,8 +37,6 @@ fun MainScreen(
     var showSortDialog by rememberSaveable { mutableStateOf(false) }
     var showFilterDialog by rememberSaveable { mutableStateOf(false) }
     var showInputFilterDialog by rememberSaveable { mutableStateOf(false) }
-    var intermediateFilterType by rememberSaveable { mutableStateOf(null) }
-
 
     val currentDirection by viewModel.sortDirection.collectAsState()
     val currentSort by viewModel.sortType.collectAsState()
@@ -231,7 +233,13 @@ fun FilterValueDialog(
                                     }
                                 )
 
-                                Text("$rating")
+                                Text("$rating" )
+                                Icon(
+                                    imageVector = Icons.Default.Star,
+                                    modifier = Modifier.size(24.dp),
+                                    contentDescription = null,
+                                    tint = Color(0xFFFFD700)
+                                )
                             }
                         }
                     }

@@ -45,6 +45,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation(libs.androidx.material3)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation(libs.androidx.hilt.common)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
@@ -63,6 +64,7 @@ dependencies {
     implementation("androidx.hilt:hilt-navigation-compose:1.3.0")
     ksp("com.google.dagger:hilt-android-compiler:2.59.2")
     //WorkManager
+    implementation("androidx.hilt:hilt-work:1.3.0")
     implementation("androidx.work:work-runtime-ktx:2.11.2")
     ksp("androidx.hilt:hilt-compiler:1.3.0")
     //Notifications
