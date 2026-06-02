@@ -5,7 +5,7 @@ data class BookDto(
     val title: String,
     val author: String,
     val year: Int,
-    val description: String,
+    val shortDescription: String,
     val readStatus: String?,
     val rating: Int?,
     val startDate: String?,

@@ -5,7 +5,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -13,18 +12,28 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.library.MainActivity
+import com.example.library.data.repository.BookRepository
+import com.example.library.ui.screen.BookStatus
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.first
 
 @HiltWorker
 class ReminderWorker @AssistedInject constructor(
     @Assisted context: Context,
-    @Assisted params: WorkerParameters
+    @Assisted params: WorkerParameters,
+    private val bookRepository: BookRepository
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        val hasStartedBooks = bookRepository.getBooks()
+            .first()
+            .any { it.status == BookStatus.STARTED }
 
-        Log.d("WM_FLOW", "WORKER STARTED")
+        if (!hasStartedBooks) {
+            ReminderScheduler.schedule(applicationContext)
+            return Result.success()
+        }
 
         val hasPermission =
             if (android.os.Build.VERSION.SDK_INT >= 33) {
@@ -35,7 +44,6 @@ class ReminderWorker @AssistedInject constructor(
             } else true
 
         if (!hasPermission) {
-            Log.d("WM_FLOW", "NO NOTIFICATION PERMISSION")
             return Result.success()
         }
 
@@ -54,7 +62,7 @@ class ReminderWorker @AssistedInject constructor(
         )
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Напоминание")
-            .setContentText("У тебя есть книги в чтении")
+            .setContentText("У тебя есть книги в процессе чтения")
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()
@@ -62,8 +70,7 @@ class ReminderWorker @AssistedInject constructor(
         NotificationManagerCompat.from(applicationContext)
             .notify(1001, notification)
 
-        Log.d("WM_FLOW", "NOTIFICATION SENT")
-
+        ReminderScheduler.schedule(applicationContext)
         return Result.success()
     }
 }

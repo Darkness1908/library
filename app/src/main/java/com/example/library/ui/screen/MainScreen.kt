@@ -82,6 +82,7 @@ fun MainScreen(
                 innerPadding,
                 books,
                 onBookClick,
+                currentFilter,
                 onControlPanelClicked = {
                     when (it) {
                         ControlPanelAction.STATISTICS -> showStatistics = true
@@ -188,16 +189,13 @@ fun FilterValueDialog(
     onDismiss: () -> Unit
 ) {
     var value by remember { mutableStateOf("") }
-
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text("Значение фильтра")
         },
         text = {
-
             when (filterType) {
-
                 FilterType.AUTHOR -> {
                     OutlinedTextField(
                         value = value,
@@ -221,7 +219,6 @@ fun FilterValueDialog(
 
                 FilterType.RATING -> {
                     Column {
-
                         (1..5).forEach { rating ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically
@@ -232,7 +229,6 @@ fun FilterValueDialog(
                                         value = rating.toString()
                                     }
                                 )
-
                                 Text("$rating" )
                                 Icon(
                                     imageVector = Icons.Default.Star,
@@ -246,11 +242,8 @@ fun FilterValueDialog(
                 }
 
                 FilterType.STATUS -> {
-
                     Column {
-
                         BookStatus.entries.forEach { status ->
-
                             Row(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -260,13 +253,11 @@ fun FilterValueDialog(
                                         value = status.name
                                     }
                                 )
-
                                 Text(status.label)
                             }
                         }
                     }
                 }
-
                 FilterType.NONE -> {}
             }
         },
@@ -276,17 +267,13 @@ fun FilterValueDialog(
                 onClick = {
                     onApply(value)
                 }
-            ) {
-                Text("Применить")
-            }
+            ) { Text("Применить") }
         },
 
         dismissButton = {
             TextButton(
                 onClick = onDismiss
-            ) {
-                Text("Отмена")
-            }
+            ) { Text("Отмена") }
         }
     )
 }

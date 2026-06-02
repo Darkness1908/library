@@ -6,6 +6,7 @@ import com.example.library.data.network.BookApi
 import com.example.library.ui.screen.BookStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -60,26 +61,42 @@ class BookRepository @Inject constructor(
             ?: throw Exception("Пустое тело запроса")
 
         body.books.forEach { dto ->
-
-            val local = bookDao.getBookById(dto.id)
-
-            val merged = Book(
+            var refreshedBook: Book;
+            refreshedBook = Book(
                 id = dto.id,
                 title = dto.title,
                 author = dto.author,
                 year = dto.year.toString(),
-                shortDescription = dto.description,
-
-                rating = local?.rating ?: 0,
-                status = local?.status ?: BookStatus.NOT_STARTED,
-                myNote = local?.myNote ?: "",
-                startDate = local?.startDate,
-                endDate = local?.endDate,
-                description = local?.description ?: "",
-                updatedAt = local?.updatedAt ?: LocalDateTime.now()
+                shortDescription = dto.shortDescription
             )
+            val local = bookDao.getBookById(dto.id)
+            if (local == null) {
+                refreshedBook = refreshedBook.copy(
+                    rating = dto.rating ?: 0,
+                    status = if (dto.readStatus != null)
+                        BookStatus.valueOf(dto.readStatus)
+                    else BookStatus.NOT_STARTED,
+                    myNote = "",
+                    startDate = LocalDate.parse(dto.startDate),
+                    endDate = LocalDate.parse(dto.endDate),
+                    description = "",
+                    updatedAt = LocalDateTime.parse(dto.updatedAt)
+                )
 
-            bookDao.insertBook(merged)
+            }
+            else if (local.updatedAt.isBefore(LocalDateTime.parse(dto.updatedAt))) {
+                refreshedBook = refreshedBook.copy(
+                    rating = local.rating,
+                    status = local.status,
+                    myNote = local.myNote,
+                    startDate = local.startDate,
+                    endDate = local.endDate,
+                    description = local.description,
+                    updatedAt = local.updatedAt
+                )
+            }
+            else refreshedBook = local
+            bookDao.insertBook(refreshedBook)
         }
     }
     //    suspend fun getBookById(id: String): Book? {

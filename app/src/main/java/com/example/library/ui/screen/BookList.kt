@@ -35,6 +35,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.library.data.model.Book
+import com.example.library.ui.viewModel.FilterType
+
 enum class ControlPanelAction {
     STATISTICS,
     FILTER,
@@ -46,6 +48,7 @@ fun BookList(
     innerPadding: PaddingValues,
     books: List<Book>,
     onBookClick: (String) -> Unit,
+    filterType: FilterType,
     onControlPanelClicked: (ControlPanelAction) -> Unit,
     onAction : (Book, BookAction) -> Unit
 ) {
@@ -100,7 +103,9 @@ fun BookList(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "У вас пока нет добавленных книг",
+                        text = if (filterType == FilterType.NONE)
+                            "У вас пока нет добавленных книг"
+                            else "Не найдено ни одной книги с указанным значением фильтра",
                         style = MaterialTheme.typography.titleMedium,
                         color = Color.Gray,
                         textAlign = TextAlign.Center
